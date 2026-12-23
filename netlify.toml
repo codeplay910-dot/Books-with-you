@@ -1,0 +1,18 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+[build.environment]
+  NODE_VERSION = "22"
+  # Public browser values (safe to commit; access is enforced by RLS)
+  VITE_SUPABASE_URL = "https://adoompwwiardwqpfvecj.supabase.co"
+  VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xntGxtaYx5klSOkftwT2jQ_TzpNur6k"
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"

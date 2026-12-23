@@ -1,0 +1,49 @@
+import { useState, type ReactNode } from "react";
+import { Menu, X } from "lucide-react";
+import { useI18n, useLink, type Language } from "../components/context";
+
+const nav = [["/", "nav.home"], ["/library", "nav.library"], ["/categories", "nav.categories"], ["/about", "nav.about"], ["/account", "nav.account"]] as const;
+const legal = [["/privacy", "footer.privacy"], ["/terms", "footer.terms"], ["/contact", "footer.contact"]] as const;
+
+export function Layout({ path, children }: { path: string; children: ReactNode }) {
+  const { t, language, setLanguage } = useI18n();
+  const Link = useLink();
+  const [open, setOpen] = useState(false);
+  const links = nav.map(([href, key]) => (
+    <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={path === href ? "page" : undefined}
+      className="flex min-h-11 items-center px-2 font-medium aria-[current=page]:text-green aria-[current=page]:underline">{t(key)}</Link>
+  ));
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <a href="#main" className="sr-only focus:not-sr-only focus:p-3">{t("nav.skip")}</a>
+      <header className="border-b border-line bg-paper">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
+          <Link href="/" className="flex items-center gap-2">
+            <img src="/logo/emblem.png" alt="" className="h-10 w-auto" />
+            <span className="whitespace-nowrap font-serif text-base font-bold text-green-dark sm:text-lg">Books with You</span>
+          </Link>
+          <nav className="hidden gap-4 md:flex">{links}</nav>
+          <div className="flex items-center gap-2">
+            <select aria-label={t("nav.language")} value={language} onChange={(e) => setLanguage(e.target.value as Language)}
+              className="min-h-11 rounded-lg border border-control bg-surface px-2">
+              <option value="en">EN</option><option value="ru">RU</option>
+            </select>
+            <button type="button" className="grid size-11 place-items-center md:hidden" aria-expanded={open} aria-controls="mobile-nav"
+              aria-label={t(open ? "nav.close" : "nav.menu")} onClick={() => setOpen(!open)}>
+              {open ? <X aria-hidden /> : <Menu aria-hidden />}
+            </button>
+          </div>
+        </div>
+        {open && <nav id="mobile-nav" className="border-t border-line px-4 py-2 md:hidden">{links}</nav>}
+      </header>
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+      <footer className="border-t border-line bg-surface">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm md:flex-row md:items-center md:justify-between">
+          <img src="/logo/logo.png" alt="Books with You" className="h-24 w-auto self-start" />
+          <nav className="flex flex-wrap gap-4">{[...nav, ...legal].map(([href, key]) => <Link key={href} href={href} className="py-2 underline">{t(key)}</Link>)}</nav>
+          <p className="text-muted">© {new Date().getFullYear()} Books with You</p>
+        </div>
+      </footer>
+    </div>
+  );
+}

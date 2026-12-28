@@ -84,5 +84,8 @@ export const en = {
   "admin.about": "About the book",
   "admin.coverTitle": "Cover",
   "admin.publishTitle": "Publishing",
+  "book.noRu": "Unfortunately, a Russian version of this book is not available.",
+  "book.noEn": "Unfortunately, an English version of this book is not available.",
+  "admin.uploading": "Uploading:",
 } as const;
 export type MessageKey = keyof typeof en;

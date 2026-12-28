@@ -200,8 +200,8 @@ function BookForm({ book, reload, setNotice }: { book: AdminBook | null; reload:
         </Section>
         {progress && (
           <div role="status" className="rounded-card bg-surface p-4 shadow-card">
-            <p className="break-all text-sm">{progress.name} · {progress.percent}%</p>
-            <progress max={100} value={progress.percent} className="h-3 w-full accent-green" />
+            <p className="break-all text-sm">{t("admin.uploading")} {progress.name}</p>
+            <progress aria-label={t("admin.uploading")} className="h-3 w-full accent-green" />
           </div>
         )}
         {error && <p role="alert" className="text-red-700">{t(error.key)}{error.detail ? ` (${error.detail})` : ""}</p>}

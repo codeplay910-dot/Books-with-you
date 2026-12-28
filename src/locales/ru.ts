@@ -85,4 +85,7 @@ export const ru: Record<MessageKey, string> = {
   "admin.about": "О книге",
   "admin.coverTitle": "Обложка",
   "admin.publishTitle": "Публикация",
+  "book.noRu": "К сожалению, русской версии этой книги нет.",
+  "book.noEn": "К сожалению, английской версии этой книги нет.",
+  "admin.uploading": "Загружается:",
 };

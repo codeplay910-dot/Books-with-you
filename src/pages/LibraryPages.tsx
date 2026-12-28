@@ -131,6 +131,9 @@ export function BookPage() {
             )}
           </section>
         ))}
+        {(["en", "ru"] as const).filter((lang) => !book.editions.some((e) => e.language === lang)).map((lang) => (
+          <p key={lang} className="rounded-card border border-dashed border-line bg-surface p-4 text-muted">{t(lang === "ru" ? "book.noRu" : "book.noEn")}</p>
+        ))}
         {!canRead && status !== "loading" && <p><Link href="/account" className={buttonClass.primary}>{t("book.signIn")}</Link></p>}
       </div>
     </article>

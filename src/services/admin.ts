@@ -55,20 +55,6 @@ export async function listNames(table: "authors" | "categories") {
   return (check(await db().from(table).select("name").order("name").limit(100)) as { name: string }[]).map((r) => r.name);
 }
 
-/** XMLHttpRequest, because fetch cannot report upload progress. The signed URL is issued only to administrators. */
-async function uploadWithProgress(bucket: "books" | "covers", path: string, file: File, type: string, onProgress: (percent: number) => void) {
-  const { signedUrl } = check(await db().storage.from(bucket).createSignedUploadUrl(path));
-  await new Promise<void>((done, fail) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("PUT", signedUrl);
-    xhr.setRequestHeader("content-type", type);
-    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100));
-    xhr.onload = () => (xhr.status < 300 ? done() : fail(new Error(`upload ${xhr.status}`)));
-    xhr.onerror = () => fail(new Error("network"));
-    xhr.send(file);
-  });
-}
-
 export async function loadBook(id: string): Promise<AdminBook> {
   const row = check(await db().from("books")
     .select("id,title,description,publication_year,cover_path,status,featured,book_authors(authors(name)),book_categories(categories(name)),book_editions(id,language,page_count,license,copyright_holder)")
@@ -132,7 +118,7 @@ async function removeFiles(bucket: "books" | "covers", paths: string[]) {
 }
 
 /** Creates or updates a book. New files are uploaded first; old ones are removed only after the database points to the new ones. */
-export type Progress = { name: string; percent: number };
+export type Progress = { name: string };
 
 export async function saveBook(current: AdminBook | null, input: BookInput, onProgress: (p: Progress) => void): Promise<{ id: string; clean: boolean }> {
   const id = current?.id ?? crypto.randomUUID();
@@ -142,8 +128,8 @@ export async function saveBook(current: AdminBook | null, input: BookInput, onPr
   const upload = async (bucket: "books" | "covers", file: File) => {
     const ext = bucket === "books" ? "pdf" : file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
     const path = `${id}/${crypto.randomUUID()}.${ext}`;
-    onProgress({ name: file.name, percent: 0 });
-    await uploadWithProgress(bucket, path, file, bucket === "books" ? "application/pdf" : file.type, (percent) => onProgress({ name: file.name, percent }));
+    onProgress({ name: file.name });
+    check(await db().storage.from(bucket).upload(path, file, { contentType: bucket === "books" ? "application/pdf" : file.type }));
     uploaded.push({ bucket, path });
     return path;
   };

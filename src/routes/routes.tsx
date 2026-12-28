@@ -2,6 +2,7 @@ import { AdminGate } from "../pages/admin/AdminGate";
 import { AdminHome } from "../pages/admin/AdminHome";
 import { BookEditor } from "../pages/admin/BookEditor";
 import { BookPage, CategoriesPage, LibraryPage, SavedPage } from "../pages/LibraryPages";
+import { ReaderPage } from "../pages/ReaderPage";
 import { AccountPage } from "../pages/AccountPage";
 import { LegalPage } from "../pages/LegalPage";
 import { HomePage, PlaceholderPage } from "../pages/Pages";
@@ -11,6 +12,7 @@ export const routes = [
   { path: "/library", element: <LibraryPage /> },
   { path: "/categories", element: <CategoriesPage /> },
   { path: "/saved", element: <SavedPage /> },
+  { path: "/books/:slug/read/:editionId", element: <ReaderPage /> },
   { path: "/books/:slug", element: <BookPage /> },
   { path: "/account", element: <AccountPage /> },
   { path: "/about", element: <PlaceholderPage title="nav.about" /> },

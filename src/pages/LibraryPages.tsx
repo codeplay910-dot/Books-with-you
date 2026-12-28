@@ -5,6 +5,7 @@ import { useI18n, useLink } from "../components/context";
 import { Button, buttonClass, EmptyState, Skeleton, TextField } from "../components/ui";
 import { useAuth } from "../features/auth/AuthProvider";
 import { FavoriteButton, Reviews } from "../features/BookSocial";
+import { loadPositions, type Position } from "../services/reading";
 import { favoriteIds } from "../services/social";
 import { bookFileUrl, loadBooks, type Book } from "../services/library";
 
@@ -31,6 +32,40 @@ const Grid = ({ books }: { books: Book[] }) => (
     {books.map((b) => <li key={b.id} className="grid"><BookCard book={b} /></li>)}
   </ul>
 );
+
+/** The signed-in reader's latest books, newest first. */
+export function ContinueReading() {
+  const { t } = useI18n();
+  const Link = useLink();
+  const { account } = useAuth();
+  const userId = account?.profile.id;
+  const [items, setItems] = useState<{ book: Book; position: Position }[]>([]);
+  useEffect(() => {
+    setItems([]);
+    if (!userId) return;
+    Promise.all([loadPositions(userId), loadBooks()]).then(([positions, books]) => setItems(positions.flatMap((position) => {
+      const book = books.find((b) => b.editions.some((e) => e.id === position.edition_id));
+      return book ? [{ book, position }] : [];
+    }).slice(0, 3)), () => {});
+  }, [userId]);
+  if (!items.length) return null;
+  return (
+    <section className="mt-6">
+      <h2 className="mb-4 text-2xl font-semibold">{t("home.continue")}</h2>
+      <ul className="space-y-2">
+        {items.map(({ book, position }) => (
+          <li key={position.edition_id}>
+            <Link href={`/books/${book.slug}/read/${position.edition_id}`} className="block rounded-card bg-surface p-4 shadow-card">
+              <span className="block font-semibold">{book.title}</span>
+              <span className="text-sm text-muted">{position.last_read_page} / {position.total_pages}</span>
+              <progress max={position.total_pages} value={position.last_read_page} className="block h-2 w-full accent-green" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export function RecentBooks() {
   const { t } = useI18n();
@@ -119,14 +154,17 @@ export function BookPage() {
   const { books, failed, retry } = useBooks(slug);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [positions, setPositions] = useState(new Map<string, number>());
+  const userId = account?.profile.id;
+  useEffect(() => { if (userId) loadPositions(userId).then((l) => setPositions(new Map(l.map((p) => [p.edition_id, p.last_read_page]))), () => {}); }, [userId]);
   if (!books) return <Pending failed={failed} retry={retry} />;
   const book = books[0];
   if (!book) return <EmptyState message={t("common.notFound")} action={<Link href="/library" className={buttonClass.primary}>{t("nav.library")}</Link>} />;
   const canRead = !!account && account.accepted && !account.blocked;
 
-  async function open(id: string, download: boolean) {
+  async function download(id: string) {
     setBusy(true); setError(false);
-    try { location.assign(await bookFileUrl(id, download)); } catch { setError(true); }
+    try { location.assign(await bookFileUrl(id, true)); } catch { setError(true); }
     setBusy(false);
   }
 
@@ -149,8 +187,10 @@ export function BookPage() {
             <p className="text-sm text-muted">{e.license}{e.copyright_holder ? ` · © ${e.copyright_holder}` : ""}</p>
             {canRead && (
               <div className="flex flex-wrap gap-3">
-                <Button disabled={busy} onClick={() => void open(e.id, false)}>{t("book.read")}</Button>
-                <Button variant="secondary" disabled={busy} onClick={() => void open(e.id, true)}>{t("book.download")}</Button>
+                <Link href={`/books/${book.slug}/read/${e.id}`} className={buttonClass.primary}>
+                  {positions.has(e.id) ? `${t("book.continue")} (${positions.get(e.id)} / ${e.page_count})` : t("book.read")}
+                </Link>
+                <Button variant="secondary" disabled={busy} onClick={() => void download(e.id)}>{t("book.download")}</Button>
               </div>
             )}
           </section>

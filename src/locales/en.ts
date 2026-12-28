@@ -98,5 +98,15 @@ export const en = {
   "review.confirmDelete": "Delete this review?",
   "review.none": "No reviews yet.",
   "review.reader": "Reader",
+  "reader.back": "Back to the book",
+  "reader.loading": "Downloading the book…",
+  "reader.prev": "Previous page",
+  "reader.next": "Next page",
+  "reader.smaller": "Zoom out",
+  "reader.bigger": "Zoom in",
+  "reader.page": "Page",
+  "reader.notSaved": "Your page could not be saved.",
+  "book.continue": "Continue",
+  "home.continue": "Continue reading",
 } as const;
 export type MessageKey = keyof typeof en;

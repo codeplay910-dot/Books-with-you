@@ -7,7 +7,7 @@ export type Profile = {
   id: string; username: string; display_name: string; avatar_url: string | null;
   biography: string | null; preferred_language: "en" | "ru"; is_public: boolean;
 };
-export type ProfileUpdate = Pick<Profile, "username" | "display_name" | "biography" | "preferred_language" | "is_public">;
+export type ProfileUpdate = Pick<Profile, "display_name" | "biography" | "preferred_language" | "is_public">;
 export type Account = { profile: Profile; accepted: boolean; blocked: boolean; isAdmin: boolean };
 
 function client() {
@@ -55,4 +55,26 @@ export async function acceptPolicy(userId: string) {
 export async function updateProfile(userId: string, values: ProfileUpdate) {
   const { error } = await client().from("profiles").update(values).eq("id", userId).select("id").single();
   if (error) throw error;
+}
+
+/** Shrinks the picture on the phone first, so it uploads quickly on a slow connection. */
+async function squareJpeg(file: File) {
+  const image = await createImageBitmap(file);
+  const side = Math.min(image.width, image.height);
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = Math.min(side, 512);
+  canvas.getContext("2d")!.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, canvas.width, canvas.height);
+  return new Promise<Blob>((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error("image"))), "image/jpeg", 0.85));
+}
+
+export async function updateAvatar(userId: string, file: File, previousUrl: string | null) {
+  const bucket = client().storage.from("avatars");
+  const path = `${userId}/${crypto.randomUUID()}.jpg`;
+  const uploaded = await bucket.upload(path, await squareJpeg(file), { contentType: "image/jpeg" });
+  if (uploaded.error) throw uploaded.error;
+  const { error } = await client().from("profiles").update({ avatar_url: bucket.getPublicUrl(path).data.publicUrl }).eq("id", userId).select("id").single();
+  if (error) { await bucket.remove([path]); throw error; }
+  // A Google picture lives elsewhere; only remove files we uploaded ourselves.
+  const old = previousUrl?.split("/object/public/avatars/")[1];
+  if (old) await bucket.remove([old]);
 }

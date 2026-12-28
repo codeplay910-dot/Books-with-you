@@ -1,4 +1,4 @@
-import { BookOpen, FileText, Lock, Menu, Pencil, Shield, X } from "lucide-react";
+import { BookOpen, FileText, Heart, Lock, Menu, Pencil, Shield, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useI18n, useLink } from "../components/context";
 import { Button, EmptyState, Skeleton, TextField } from "../components/ui";
@@ -68,6 +68,7 @@ function ProfileScreen({ account, refresh, signOutButton }: { account: Account; 
 
   const links = (
     <>
+      <Link href="/saved" className={rowClass}><Heart aria-hidden className="text-green" />{t("nav.saved")}</Link>
       <Link href="/library" className={rowClass}><BookOpen aria-hidden className="text-green" />{t("nav.library")}</Link>
       {account.isAdmin && <Link href="/admin" className={rowClass}><Shield aria-hidden className="text-green" />{t("admin.title")}</Link>}
       <Link href="/privacy" className={rowClass}><Lock aria-hidden className="text-green" />{t("footer.privacy")}</Link>

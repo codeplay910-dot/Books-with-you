@@ -4,6 +4,8 @@ import { BookCard } from "../components/BookCard";
 import { useI18n, useLink } from "../components/context";
 import { Button, buttonClass, EmptyState, Skeleton, TextField } from "../components/ui";
 import { useAuth } from "../features/auth/AuthProvider";
+import { FavoriteButton, Reviews } from "../features/BookSocial";
+import { favoriteIds } from "../services/social";
 import { bookFileUrl, loadBooks, type Book } from "../services/library";
 
 function useBooks(slug?: string) {
@@ -71,6 +73,27 @@ export function LibraryPage() {
   );
 }
 
+export function SavedPage() {
+  const { t } = useI18n();
+  const Link = useLink();
+  const { status, account } = useAuth();
+  const { books, failed, retry } = useBooks();
+  const [ids, setIds] = useState<string[]>();
+  const [error, setError] = useState(false);
+  const userId = account?.profile.id;
+  useEffect(() => { if (userId) favoriteIds(userId).then(setIds, () => setError(true)); }, [userId]);
+  const saved = books?.filter((b) => ids?.includes(b.id));
+  return (
+    <div className="space-y-5">
+      <h1 className="text-3xl font-bold">{t("nav.saved")}</h1>
+      {status === "anonymous" ? <EmptyState message={t("auth.intro")} action={<Link href="/account" className={buttonClass.primary}>{t("nav.account")}</Link>} />
+        : error ? <p role="alert" className="text-red-700">{t("common.error")}</p>
+        : !saved || !ids ? <Pending failed={failed} retry={retry} />
+        : saved.length ? <Grid books={saved} /> : <EmptyState message={t("library.noSaved")} />}
+    </div>
+  );
+}
+
 export function CategoriesPage() {
   const { t } = useI18n();
   const Link = useLink();
@@ -118,6 +141,7 @@ export function BookPage() {
         <p className="text-green">{[book.category, book.year].filter(Boolean).join(" · ")}</p>
         <p className="whitespace-pre-line">{book.description}</p>
         {error && <p role="alert" className="text-red-700">{t("common.error")}</p>}
+        {canRead && <FavoriteButton userId={account!.profile.id} bookId={book.id} />}
         {book.editions.map((e) => (
           <section key={e.id} className="space-y-2 rounded-card border border-line bg-surface p-4">
             <h2 className="font-semibold">{e.language === "ru" ? "Русский" : e.language === "en" ? "English" : "O‘zbekcha"}</h2>
@@ -136,6 +160,7 @@ export function BookPage() {
         ))}
         {!canRead && status !== "loading" && <p><Link href="/account" className={buttonClass.primary}>{t("book.signIn")}</Link></p>}
       </div>
+      <Reviews bookId={book.id} account={account} />
     </article>
   );
 }

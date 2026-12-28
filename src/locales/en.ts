@@ -87,5 +87,16 @@ export const en = {
   "book.noRu": "Unfortunately, a Russian version of this book is not available.",
   "book.noEn": "Unfortunately, an English version of this book is not available.",
   "admin.uploading": "Uploading:",
+  "nav.saved": "Saved books",
+  "library.noSaved": "You have not saved any books yet.",
+  "review.title": "Ratings and reviews",
+  "review.yourRating": "Your rating",
+  "review.text": "Write your opinion (optional)",
+  "review.send": "Post review",
+  "review.update": "Update review",
+  "review.delete": "Delete",
+  "review.confirmDelete": "Delete this review?",
+  "review.none": "No reviews yet.",
+  "review.reader": "Reader",
 } as const;
 export type MessageKey = keyof typeof en;

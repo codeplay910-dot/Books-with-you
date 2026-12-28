@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useI18n, useLink } from "../components/context";
-import { Button, EmptyState, Skeleton, TextField } from "../components/ui";
+import { Button, buttonClass, EmptyState, Skeleton, TextField } from "../components/ui";
 import { useAuth } from "../features/auth/AuthProvider";
 import { acceptPolicy, signInWithGoogle, signOut, updateProfile, type Account } from "../services/auth";
 
@@ -18,7 +18,7 @@ export function AccountPage() {
   else if (status === "error" || !account) body = <EmptyState message={t("common.error")} action={<div className="flex flex-wrap justify-center gap-3"><Button onClick={() => void refresh()}>{t("common.retry")}</Button>{signOutButton}</div>} />;
   else if (account.blocked) body = <EmptyState message={t("auth.blocked")} action={signOutButton} />;
   else if (!account.accepted) body = <Consent account={account} run={run} onDone={refresh} signOutButton={signOutButton} />;
-  else body = <><ProfileForm key={account.profile.id} account={account} onSaved={refresh} /><div className="mt-6">{signOutButton}</div></>;
+  else body = <>{account.isAdmin && <AdminLink />}<ProfileForm key={account.profile.id} account={account} onSaved={refresh} /><div className="mt-6">{signOutButton}</div></>;
 
   return (
     <div className="mx-auto max-w-xl">
@@ -27,6 +27,12 @@ export function AccountPage() {
       {body}
     </div>
   );
+}
+
+function AdminLink() {
+  const { t } = useI18n();
+  const Link = useLink();
+  return <Link href="/admin" className={`${buttonClass.primary} mb-6 w-full`}>{t("admin.title")}</Link>;
 }
 
 function Consent({ account, run, onDone, signOutButton }: { account: Account; run: (a: () => Promise<unknown>) => void; onDone: () => Promise<void>; signOutButton: ReactNode }) {

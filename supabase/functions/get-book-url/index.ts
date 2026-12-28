@@ -1,7 +1,7 @@
 // Returns a short-lived URL for a PDF in the private "books" bucket.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const allowed = [/^https:\/\/([a-z0-9-]+--)?bookswithyou\.netlify\.app$/, /^http:\/\/localhost:5173$/];
+const allowed = [/^https:\/\/([a-z0-9-]+--)?bookswithyou(-test)?\.netlify\.app$/, /^http:\/\/localhost:5173$/];
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("Origin") ?? "";

@@ -1,5 +1,6 @@
 import { useI18n, useLink } from "../components/context";
 import { buttonClass, EmptyState } from "../components/ui";
+import { RecentBooks } from "./LibraryPages";
 import type { MessageKey } from "../locales/en";
 
 export function HomePage() {
@@ -17,7 +18,7 @@ export function HomePage() {
       </section>
       <section className="mt-10">
         <h2 className="mb-4 text-2xl font-semibold">{t("home.recent")}</h2>
-        <EmptyState message={t("library.empty")} />
+        <RecentBooks />
       </section>
     </>
   );

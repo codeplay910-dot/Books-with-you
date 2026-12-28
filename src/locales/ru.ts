@@ -71,4 +71,11 @@ export const ru: Record<MessageKey, string> = {
   "admin.errFile": "Недопустимый тип или размер файла.",
   "admin.errEdition": "Укажите число страниц и лицензию для каждого PDF.",
   "admin.errCleanup": "Готово, но старый файл не удалось удалить из хранилища.",
+  "library.search": "Поиск по названию или автору",
+  "library.all": "Все категории",
+  "library.noMatch": "Ничего не найдено.",
+  "book.read": "Читать",
+  "book.download": "Скачать",
+  "book.pages": "стр.",
+  "book.signIn": "Войдите, чтобы читать",
 };

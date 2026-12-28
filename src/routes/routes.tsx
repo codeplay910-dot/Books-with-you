@@ -1,14 +1,16 @@
 import { AdminGate } from "../pages/admin/AdminGate";
 import { AdminHome } from "../pages/admin/AdminHome";
 import { BookEditor } from "../pages/admin/BookEditor";
+import { BookPage, CategoriesPage, LibraryPage } from "../pages/LibraryPages";
 import { AccountPage } from "../pages/AccountPage";
 import { LegalPage } from "../pages/LegalPage";
 import { HomePage, PlaceholderPage } from "../pages/Pages";
 
 export const routes = [
   { path: "/", element: <HomePage /> },
-  { path: "/library", element: <PlaceholderPage title="nav.library" message="library.empty" /> },
-  { path: "/categories", element: <PlaceholderPage title="nav.categories" /> },
+  { path: "/library", element: <LibraryPage /> },
+  { path: "/categories", element: <CategoriesPage /> },
+  { path: "/books/:slug", element: <BookPage /> },
   { path: "/account", element: <AccountPage /> },
   { path: "/about", element: <PlaceholderPage title="nav.about" /> },
   { path: "/privacy", element: <LegalPage title="footer.privacy" paragraphs={["privacy.data", "privacy.stored", "privacy.visible", "privacy.rights"]} /> },

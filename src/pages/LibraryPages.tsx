@@ -1,0 +1,138 @@
+import { useEffect, useState } from "react";
+import { useParams, useSearchParams } from "react-router";
+import { BookCard } from "../components/BookCard";
+import { useI18n, useLink } from "../components/context";
+import { Button, buttonClass, EmptyState, Skeleton, TextField } from "../components/ui";
+import { useAuth } from "../features/auth/AuthProvider";
+import { bookFileUrl, loadBooks, type Book } from "../services/library";
+
+function useBooks(slug?: string) {
+  const [state, setState] = useState<{ slug?: string; books?: Book[]; failed?: boolean }>({});
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let live = true;
+    setState({});
+    loadBooks(slug).then((books) => live && setState({ slug, books }), () => live && setState({ failed: true }));
+    return () => { live = false; };
+  }, [slug, attempt]);
+  return { books: state.slug === slug ? state.books : undefined, failed: state.failed, retry: () => setAttempt((n) => n + 1) };
+}
+
+function Pending({ failed, retry }: { failed?: boolean; retry: () => void }) {
+  const { t } = useI18n();
+  if (failed) return <EmptyState message={t("common.error")} action={<Button onClick={retry}>{t("common.retry")}</Button>} />;
+  return <div role="status" aria-label={t("common.loading")}><Skeleton className="h-48 w-full" /></div>;
+}
+
+const Grid = ({ books }: { books: Book[] }) => (
+  <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+    {books.map((b) => <li key={b.id} className="grid"><BookCard book={b} /></li>)}
+  </ul>
+);
+
+export function RecentBooks() {
+  const { t } = useI18n();
+  const { books, failed, retry } = useBooks();
+  if (!books) return <Pending failed={failed} retry={retry} />;
+  return books.length ? <Grid books={books.slice(0, 8)} /> : <EmptyState message={t("library.empty")} />;
+}
+
+export function LibraryPage() {
+  const { t } = useI18n();
+  const { books, failed, retry } = useBooks();
+  const [params, setParams] = useSearchParams();
+  const search = params.get("q") ?? "";
+  const category = params.get("category") ?? "";
+  const set = (key: string, value: string) => setParams((p) => { if (value) p.set(key, value); else p.delete(key); return p; }, { replace: true });
+  const needle = search.trim().toLowerCase();
+  const found = books?.filter((b) =>
+    (!category || b.categories.includes(category)) && (!needle || [b.title, ...b.authors].some((s) => s.toLowerCase().includes(needle))));
+  const categories = [...new Set(books?.flatMap((b) => b.categories) ?? [])].sort();
+
+  return (
+    <div className="space-y-5">
+      <h1 className="text-3xl font-bold">{t("nav.library")}</h1>
+      {!books || !found ? <Pending failed={failed} retry={retry} /> : (
+        <>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <TextField id="q" type="search" label={t("library.search")} value={search} onChange={(e) => set("q", e.target.value)} />
+            <div>
+              <label htmlFor="category" className="mb-1 block text-sm font-medium">{t("nav.categories")}</label>
+              <select id="category" value={category} onChange={(e) => set("category", e.target.value)} className="min-h-11 w-full rounded-lg border border-control bg-surface px-3">
+                <option value="">{t("library.all")}</option>
+                {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+          </div>
+          {found.length ? <Grid books={found} /> : <EmptyState message={t(books.length ? "library.noMatch" : "library.empty")} />}
+        </>
+      )}
+    </div>
+  );
+}
+
+export function CategoriesPage() {
+  const { t } = useI18n();
+  const Link = useLink();
+  const { books, failed, retry } = useBooks();
+  const categories = [...new Set(books?.flatMap((b) => b.categories) ?? [])].sort();
+  return (
+    <div className="space-y-5">
+      <h1 className="text-3xl font-bold">{t("nav.categories")}</h1>
+      {!books ? <Pending failed={failed} retry={retry} /> : !categories.length ? <EmptyState message={t("library.empty")} /> : (
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {categories.map((c) => <li key={c}><Link href={`/library?category=${encodeURIComponent(c)}`} className={`${buttonClass.secondary} w-full`}>{c}</Link></li>)}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function BookPage() {
+  const { slug } = useParams();
+  const { t } = useI18n();
+  const Link = useLink();
+  const { account, status } = useAuth();
+  const { books, failed, retry } = useBooks(slug);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  if (!books) return <Pending failed={failed} retry={retry} />;
+  const book = books[0];
+  if (!book) return <EmptyState message={t("common.notFound")} action={<Link href="/library" className={buttonClass.primary}>{t("nav.library")}</Link>} />;
+  const canRead = !!account && account.accepted && !account.blocked;
+
+  async function open(id: string, download: boolean) {
+    setBusy(true); setError(false);
+    try { location.assign(await bookFileUrl(id, download)); } catch { setError(true); }
+    setBusy(false);
+  }
+
+  return (
+    <article className="mx-auto grid max-w-3xl gap-6 md:grid-cols-[16rem_1fr]">
+      <div className="mx-auto aspect-[2/3] w-48 overflow-hidden rounded-card bg-surface md:w-full">
+        {book.coverUrl && <img src={book.coverUrl} alt="" className="h-full w-full object-cover" />}
+      </div>
+      <div className="space-y-3">
+        <h1 className="text-3xl font-bold">{book.title}</h1>
+        {book.authors.length > 0 && <p className="text-muted">{book.authors.join(", ")}</p>}
+        <p className="text-green">{[book.category, book.year].filter(Boolean).join(" · ")}</p>
+        <p className="whitespace-pre-line">{book.description}</p>
+        {error && <p role="alert" className="text-red-700">{t("common.error")}</p>}
+        {book.editions.map((e) => (
+          <section key={e.id} className="space-y-2 rounded-card border border-line bg-surface p-4">
+            <h2 className="font-semibold">{e.language === "ru" ? "Русский" : e.language === "en" ? "English" : "O‘zbekcha"}</h2>
+            <p className="text-sm text-muted">PDF · {(e.file_size / 1048576).toFixed(1)} MB · {e.page_count} {t("book.pages")}</p>
+            <p className="text-sm text-muted">{e.license}{e.copyright_holder ? ` · © ${e.copyright_holder}` : ""}</p>
+            {canRead && (
+              <div className="flex flex-wrap gap-3">
+                <Button disabled={busy} onClick={() => void open(e.id, false)}>{t("book.read")}</Button>
+                <Button variant="secondary" disabled={busy} onClick={() => void open(e.id, true)}>{t("book.download")}</Button>
+              </div>
+            )}
+          </section>
+        ))}
+        {!canRead && status !== "loading" && <p><Link href="/account" className={buttonClass.primary}>{t("book.signIn")}</Link></p>}
+      </div>
+    </article>
+  );
+}

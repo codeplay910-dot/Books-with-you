@@ -70,5 +70,12 @@ export const en = {
   "admin.errFile": "The file type or size is not allowed.",
   "admin.errEdition": "Fill in the page count and license for each PDF.",
   "admin.errCleanup": "Done, but an old file could not be removed from storage.",
+  "library.search": "Search by title or author",
+  "library.all": "All categories",
+  "library.noMatch": "Nothing matches your search.",
+  "book.read": "Read",
+  "book.download": "Download",
+  "book.pages": "pages",
+  "book.signIn": "Sign in to read",
 } as const;
 export type MessageKey = keyof typeof en;

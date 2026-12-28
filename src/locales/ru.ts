@@ -80,4 +80,9 @@ export const ru: Record<MessageKey, string> = {
   "profile.cancel": "Отмена",
   "profile.isPublic": "Публичный профиль",
   "profile.isPrivate": "Закрытый профиль",
+  "admin.all": "Все",
+  "admin.files": "Файлы книги",
+  "admin.about": "О книге",
+  "admin.coverTitle": "Обложка",
+  "admin.publishTitle": "Публикация",
 };

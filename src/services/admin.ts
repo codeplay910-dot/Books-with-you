@@ -42,10 +42,31 @@ export async function loadCounts() {
   return { books, published, users, authors, categories };
 }
 
-export async function listBooks(search: string) {
-  let q = db().from("books").select("id,title,status").order("created_at", { ascending: false }).limit(50);
+export type BookRow = { id: string; title: string; status: "draft" | "published"; cover_path: string | null };
+
+export async function listBooks(search: string, status: "" | "draft" | "published") {
+  let q = db().from("books").select("id,title,status,cover_path").order("created_at", { ascending: false }).limit(50);
+  if (status) q = q.eq("status", status);
   if (search.trim()) q = q.ilike("title", `%${search.trim().replace(/[\\%_]/g, "\\$&")}%`);
-  return check(await q) as { id: string; title: string; status: string }[];
+  return check(await q) as BookRow[];
+}
+
+export async function listNames(table: "authors" | "categories") {
+  return (check(await db().from(table).select("name").order("name").limit(100)) as { name: string }[]).map((r) => r.name);
+}
+
+/** XMLHttpRequest, because fetch cannot report upload progress. The signed URL is issued only to administrators. */
+async function uploadWithProgress(bucket: "books" | "covers", path: string, file: File, type: string, onProgress: (percent: number) => void) {
+  const { signedUrl } = check(await db().storage.from(bucket).createSignedUploadUrl(path));
+  await new Promise<void>((done, fail) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", signedUrl);
+    xhr.setRequestHeader("content-type", type);
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100));
+    xhr.onload = () => (xhr.status < 300 ? done() : fail(new Error(`upload ${xhr.status}`)));
+    xhr.onerror = () => fail(new Error("network"));
+    xhr.send(file);
+  });
 }
 
 export async function loadBook(id: string): Promise<AdminBook> {
@@ -111,7 +132,9 @@ async function removeFiles(bucket: "books" | "covers", paths: string[]) {
 }
 
 /** Creates or updates a book. New files are uploaded first; old ones are removed only after the database points to the new ones. */
-export async function saveBook(current: AdminBook | null, input: BookInput): Promise<{ id: string; clean: boolean }> {
+export type Progress = { name: string; percent: number };
+
+export async function saveBook(current: AdminBook | null, input: BookInput, onProgress: (p: Progress) => void): Promise<{ id: string; clean: boolean }> {
   const id = current?.id ?? crypto.randomUUID();
   const uploaded: { bucket: "books" | "covers"; path: string }[] = [];
   const obsolete: { bucket: "books" | "covers"; path: string }[] = [];
@@ -119,7 +142,8 @@ export async function saveBook(current: AdminBook | null, input: BookInput): Pro
   const upload = async (bucket: "books" | "covers", file: File) => {
     const ext = bucket === "books" ? "pdf" : file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
     const path = `${id}/${crypto.randomUUID()}.${ext}`;
-    check(await db().storage.from(bucket).upload(path, file, { contentType: bucket === "books" ? "application/pdf" : file.type }));
+    onProgress({ name: file.name, percent: 0 });
+    await uploadWithProgress(bucket, path, file, bucket === "books" ? "application/pdf" : file.type, (percent) => onProgress({ name: file.name, percent }));
     uploaded.push({ bucket, path });
     return path;
   };

@@ -79,5 +79,10 @@ export const en = {
   "profile.cancel": "Cancel",
   "profile.isPublic": "Public profile",
   "profile.isPrivate": "Private profile",
+  "admin.all": "All",
+  "admin.files": "Book files",
+  "admin.about": "About the book",
+  "admin.coverTitle": "Cover",
+  "admin.publishTitle": "Publishing",
 } as const;
 export type MessageKey = keyof typeof en;

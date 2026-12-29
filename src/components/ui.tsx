@@ -1,3 +1,4 @@
+import { BookOpen } from "lucide-react";
 import { useEffect, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 
 export const buttonClass = {
@@ -43,6 +44,7 @@ export const Skeleton = ({ className = "h-4 w-full" }: { className?: string }) =
 export function EmptyState({ message, action }: { message: string; action?: ReactNode }) {
   return (
     <div className="rounded-card border border-dashed border-line bg-surface p-8 text-center text-muted">
+      <BookOpen size={40} aria-hidden className="mx-auto mb-3 text-green" />
       <p>{message}</p>{action && <div className="mt-4">{action}</div>}
     </div>
   );

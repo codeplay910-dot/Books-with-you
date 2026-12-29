@@ -90,10 +90,10 @@ export function ReaderPage() {
         ) : <h1 className="text-xl font-bold">{doc.title}</h1>}
       {notSaved && <p role="alert" className="text-sm text-red-700">{t("reader.notSaved")}</p>}
       <div ref={box} className={doc && !failed ? "overflow-auto rounded-lg bg-surface shadow-card" : "hidden"}>
-        <canvas ref={canvas} className="block" />
+        <canvas ref={canvas} className="night-page block" />
       </div>
       {doc && !failed && (
-        <div className="sticky bottom-0 flex items-center justify-between gap-1 rounded-card border border-line bg-surface p-2 shadow-card">
+        <div className="sticky bottom-16 md:bottom-0 flex items-center justify-between gap-1 rounded-card border border-line bg-surface p-2 shadow-card">
           <Button variant="secondary" aria-label={t("reader.prev")} disabled={page <= 1} onClick={() => turn(page - 1)}><ChevronLeft aria-hidden /></Button>
           <button type="button" aria-label={t("reader.smaller")} disabled={zoom <= 1} onClick={() => setZoom(zoom - 0.5)} className="grid size-11 place-items-center disabled:opacity-40"><ZoomOut aria-hidden /></button>
           <form className="flex items-center gap-1 text-sm" onSubmit={(e) => { e.preventDefault(); const n = Number(new FormData(e.currentTarget).get("page")); if (n) turn(n); }}>

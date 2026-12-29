@@ -2,7 +2,7 @@ import { supabase } from "./supabase";
 import type { BookSummary } from "../types/book";
 
 export type Edition = { id: string; language: string; page_count: number; file_size: number; license: string; copyright_holder: string | null };
-export type Book = BookSummary & { categories: string[]; year: number | null; editions: Edition[] };
+export type Book = BookSummary & { categories: string[]; year: number | null; featured: boolean; editions: Edition[] };
 
 /**
  * Published books only, also for administrators (RLS would show them drafts).
@@ -11,7 +11,7 @@ export type Book = BookSummary & { categories: string[]; year: number | null; ed
 export async function loadBooks(slug?: string): Promise<Book[]> {
   if (!supabase) throw new Error("Supabase is not configured");
   let q = supabase.from("books")
-    .select("id,slug,title,description,publication_year,cover_path,book_authors(authors(name)),book_categories(categories(name)),book_editions(id,language,page_count,file_size,license,copyright_holder,status)")
+    .select("id,slug,title,description,publication_year,cover_path,featured,book_authors(authors(name)),book_categories(categories(name)),book_editions(id,language,page_count,file_size,license,copyright_holder,status)")
     .eq("status", "published").order("created_at", { ascending: false }).limit(200);
   if (slug) q = q.eq("slug", slug);
   const { data, error } = await q;
@@ -23,7 +23,7 @@ export async function loadBooks(slug?: string): Promise<Book[]> {
     const categories: string[] = r.book_categories.map((x: any) => x.categories.name);
     const rating = ratings.data!.find((x) => x.book_id === r.id)?.average_rating;
     return {
-      id: r.id, slug: r.slug, title: r.title, description: r.description, year: r.publication_year,
+      id: r.id, slug: r.slug, title: r.title, description: r.description, year: r.publication_year, featured: r.featured,
       authors: r.book_authors.map((x: any) => x.authors.name), categories, category: categories.join(", "),
       coverUrl: r.cover_path ? supabase!.storage.from("covers").getPublicUrl(r.cover_path).data.publicUrl : null,
       averageRating: rating == null ? null : Number(rating),

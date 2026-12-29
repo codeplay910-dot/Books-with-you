@@ -25,9 +25,9 @@ export const en = {
   "profile.save": "Save",
   "legal.version": "Version 1.0 (draft)",
   "privacy.data": "When you sign in with Google we receive your email address, name and profile picture.",
-  "privacy.stored": "We store your profile, favorites, reading progress, reviews, reports and notification settings. Our database and sign-in provider is Supabase.",
-  "privacy.visible": "A public profile shows your name, username, picture and biography. Reviews of published books are visible to everyone.",
-  "privacy.rights": "To get a copy of your data or delete your account, contact us.",
+  "privacy.stored": "We store your profile, saved books, reading progress and reviews. Our database and sign-in provider is Supabase.",
+  "privacy.visible": "A public profile shows your name, picture and biography. Reviews of published books are visible to everyone.",
+  "privacy.rights": "You can delete your account in Account, under Edit profile. To get a copy of your data, contact us.",
   "terms.use": "Books are provided for personal reading under the license shown for each edition.",
   "terms.conduct": "Do not post unlawful or abusive content. Administrators may remove reviews and block accounts.",
   "admin.title": "Admin panel",
@@ -125,5 +125,7 @@ export const en = {
   "contact.text": "Questions, suggestions or a problem with a book? Write to us:",
   "contact.title": "Contact us",
   "auth.failed": "Sign-in did not finish. Please try again.",
+  "home.featured": "Featured book",
+  "nav.dark": "Dark mode",
 } as const;
 export type MessageKey = keyof typeof en;

@@ -9,7 +9,8 @@ export function BookCard({ book, favorite = false, onToggleFavorite }: { book: B
   return (
     <article className="relative flex flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card transition-transform hover:-translate-y-1">
       <div className="aspect-[2/3] bg-paper">
-        {book.coverUrl && <img src={book.coverUrl} alt="" loading="lazy" className="h-full w-full object-cover" />}
+        {book.coverUrl ? <img src={book.coverUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
+          : <span aria-hidden className="grid h-full place-items-center bg-green p-3 text-center font-serif text-lg font-bold text-white">{book.title}</span>}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">
         <h3 className="font-semibold"><Link href={`/books/${book.slug}`} className="after:absolute after:inset-0">{book.title}</Link></h3>

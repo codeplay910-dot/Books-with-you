@@ -42,3 +42,15 @@ dialog[open]::backdrop { animation: fade .25s; }
 #mobile-nav { animation: rise .2s ease-out; }
 button, a, article { transition: scale .15s, background-color .15s, box-shadow .15s; }
 button:active:not(:disabled), article:active, li > a:active { scale: .97; }
+
+/* Dark theme: the same tokens with other values */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #161A17; --color-surface: #212722; --color-green: #93B89A; --color-green-dark: #B4D1B9;
+  --color-ink: #ECEDE6; --color-line: #3B433C; --color-control: #7F877F; --color-muted: #AEB4AA;
+}
+/* The dark theme's green is light, so text on it must be dark */
+[data-theme="dark"] .bg-green, [data-theme="dark"] .hover\:bg-green-dark:hover, [data-theme="dark"] .aria-pressed\:bg-green[aria-pressed="true"] { color: #14201a; }
+[data-theme="dark"] .text-red-700 { color: #ff9e93; }
+[data-theme="dark"] img[src^="/logo/"] { background: #F4F0E8; border-radius: 0.75rem; padding: 2px 6px; }
+[data-theme="dark"] .night-page { filter: invert(.9) hue-rotate(180deg); }

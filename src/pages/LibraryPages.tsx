@@ -67,6 +67,35 @@ export function ContinueReading() {
   );
 }
 
+/** Home page highlights: the newest book marked "featured" and the categories. */
+export function Highlights() {
+  const { t } = useI18n();
+  const Link = useLink();
+  const { books } = useBooks();
+  const featured = books?.find((b) => b.featured);
+  const categories = [...new Set(books?.flatMap((b) => b.categories) ?? [])].sort();
+  return (
+    <>
+      {featured && (
+        <Link href={`/books/${featured.slug}`} className="mt-6 flex items-center gap-4 rounded-card bg-green p-4 text-white shadow-card">
+          {featured.coverUrl && <img src={featured.coverUrl} alt="" className="aspect-[2/3] w-24 shrink-0 rounded-lg object-cover shadow-card md:w-32" />}
+          <span className="min-w-0 space-y-1">
+            <span className="block text-sm">★ {t("home.featured")}</span>
+            <span className="block break-words font-serif text-2xl font-bold">{featured.title}</span>
+            <span className="block text-sm">{featured.authors.join(", ")}</span>
+            <span className="line-clamp-2 text-sm">{featured.description}</span>
+          </span>
+        </Link>
+      )}
+      {categories.length > 0 && (
+        <nav aria-label={t("nav.categories")} className="mt-6 flex gap-2 overflow-x-auto pb-2">
+          {categories.map((c) => <Link key={c} href={`/library?category=${encodeURIComponent(c)}`} className="flex min-h-11 shrink-0 items-center rounded-full border border-line bg-surface px-4 text-sm font-medium">{c}</Link>)}
+        </nav>
+      )}
+    </>
+  );
+}
+
 export function RecentBooks() {
   const { t } = useI18n();
   const { books, failed, retry } = useBooks();

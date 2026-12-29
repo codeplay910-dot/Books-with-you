@@ -123,5 +123,7 @@ export const en = {
   "admin.backup": "Download backup",
   "admin.backupHint": "Saves the book records only. Keep your own copies of the PDF and cover files.",
   "contact.text": "Questions, suggestions or a problem with a book? Write to us:",
+  "contact.title": "Contact us",
+  "auth.failed": "Sign-in did not finish. Please try again.",
 } as const;
 export type MessageKey = keyof typeof en;

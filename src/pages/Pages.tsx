@@ -36,7 +36,7 @@ export function ContactPage() {
   const { t } = useI18n();
   return (
     <div className="mx-auto max-w-prose space-y-4">
-      <h1 className="text-3xl font-bold">{t("footer.contact")}</h1>
+      <h1 className="text-3xl font-bold">{t("contact.title")}</h1>
       <p>{t("contact.text")}</p>
       <a href={`mailto:${CONTACT_EMAIL}`} className={`${buttonClass.primary} break-all`}>{CONTACT_EMAIL}</a>
     </div>

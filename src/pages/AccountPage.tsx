@@ -1,4 +1,4 @@
-import { BookOpen, FileText, Heart, Lock, Menu, Pencil, Shield, X } from "lucide-react";
+import { BookOpen, FileText, Heart, Mail, Lock, Menu, Pencil, Shield, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useI18n, useLink } from "../components/context";
 import { Button, EmptyState, Skeleton, TextField } from "../components/ui";
@@ -9,7 +9,10 @@ import { acceptPolicy, deleteAccount, signInWithGoogle, signOut, updateAvatar, u
 export function AccountPage() {
   const { t } = useI18n();
   const { status, account, refresh } = useAuth();
+  const Link = useLink();
   const [error, setError] = useState(false);
+  // Google sends a failed sign-in back with ?error=... in the address.
+  const [signInFailed] = useState(() => /[?&#]error(_description|_code)?=/.test(location.search + location.hash));
   const run = (action: () => Promise<unknown>) => { setError(false); action().catch(() => setError(true)); };
   const signOutButton = <Button variant="secondary" onClick={() => run(signOut)}>{t("auth.signOut")}</Button>;
 
@@ -24,8 +27,10 @@ export function AccountPage() {
   return (
     <div className="mx-auto max-w-xl">
       <h1 className="sr-only">{t("nav.account")}</h1>
+      {signInFailed && status === "anonymous" && <p role="alert" className="mb-4 text-red-700">{t("auth.failed")}</p>}
       {error && <p role="alert" className="mb-4 text-red-700">{t("common.error")}</p>}
       {body}
+      {status !== "loading" && !account?.accepted && <p className="mt-6 text-center"><Link href="/contact" className="inline-flex min-h-11 items-center font-medium text-green underline">{t("contact.title")}</Link></p>}
     </div>
   );
 }
@@ -71,6 +76,7 @@ function ProfileScreen({ account, refresh, signOutButton }: { account: Account; 
       <Link href="/saved" className={rowClass}><Heart aria-hidden className="text-green" />{t("nav.saved")}</Link>
       <Link href="/library" className={rowClass}><BookOpen aria-hidden className="text-green" />{t("nav.library")}</Link>
       {account.isAdmin && <Link href="/admin" className={rowClass}><Shield aria-hidden className="text-green" />{t("admin.title")}</Link>}
+      <Link href="/contact" className={rowClass}><Mail aria-hidden className="text-green" />{t("contact.title")}</Link>
       <Link href="/privacy" className={rowClass}><Lock aria-hidden className="text-green" />{t("footer.privacy")}</Link>
       <Link href="/terms" className={rowClass}><FileText aria-hidden className="text-green" />{t("footer.terms")}</Link>
     </>

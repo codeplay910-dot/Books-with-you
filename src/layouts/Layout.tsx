@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Menu, X } from "lucide-react";
 import { useI18n, useLink, type Language } from "../components/context";
 
@@ -9,6 +9,8 @@ export function Layout({ path, children }: { path: string; children: ReactNode }
   const { t, language, setLanguage } = useI18n();
   const Link = useLink();
   const [open, setOpen] = useState(false);
+  const title = [...nav, ...legal].find(([href]) => href === path)?.[1];
+  useEffect(() => { document.title = title && path !== "/" ? `${t(title)} · Books with You` : "Books with You"; });
   const links = nav.map(([href, key]) => (
     <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={path === href ? "page" : undefined}
       className="flex min-h-11 items-center px-2 font-medium aria-[current=page]:text-green aria-[current=page]:underline">{t(key)}</Link>

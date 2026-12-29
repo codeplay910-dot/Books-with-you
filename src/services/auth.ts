@@ -78,3 +78,10 @@ export async function updateAvatar(userId: string, file: File, previousUrl: stri
   const old = previousUrl?.split("/object/public/avatars/")[1];
   if (old) await bucket.remove([old]);
 }
+
+export async function deleteAccount() {
+  const { error } = await client().functions.invoke("delete-account", { body: { confirm: "DELETE" } });
+  if (error) throw error;
+  // The server session is already gone; only clear it from this device.
+  await client().auth.signOut({ scope: "local" });
+}

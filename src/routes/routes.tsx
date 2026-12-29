@@ -16,7 +16,7 @@ export const routes = [
   { path: "/books/:slug/read/:editionId", element: <ReaderPage /> },
   { path: "/books/:slug", element: <BookPage /> },
   { path: "/account", element: <AccountPage /> },
-  { path: "/about", element: <PlaceholderPage title="nav.about" /> },
+  { path: "/about", element: <LegalPage title="nav.about" paragraphs={["about.1", "about.2", "about.3"]} version={false} /> },
   { path: "/privacy", element: <LegalPage title="footer.privacy" paragraphs={["privacy.data", "privacy.stored", "privacy.visible", "privacy.rights"]} /> },
   { path: "/terms", element: <LegalPage title="footer.terms" paragraphs={["terms.use", "terms.conduct"]} /> },
   { path: "/contact", element: <PlaceholderPage title="footer.contact" /> },

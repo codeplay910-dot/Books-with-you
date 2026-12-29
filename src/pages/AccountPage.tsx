@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { useI18n, useLink } from "../components/context";
 import { Button, EmptyState, Skeleton, TextField } from "../components/ui";
 import { useAuth } from "../features/auth/AuthProvider";
-import { acceptPolicy, signInWithGoogle, signOut, updateAvatar, updateProfile, type Account } from "../services/auth";
+import { acceptPolicy, deleteAccount, signInWithGoogle, signOut, updateAvatar, updateProfile, type Account } from "../services/auth";
 
 /** Sign-in, consent, blocked notice and profile. The database enforces each rule; this is UI only. */
 export function AccountPage() {
@@ -64,7 +64,7 @@ function ProfileScreen({ account, refresh, signOutButton }: { account: Account; 
   const menu = useRef<HTMLDialogElement>(null);
   useEffect(() => setLanguage(p.preferred_language), [p.preferred_language]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (editing) return <ProfileForm account={account} refresh={refresh} onDone={() => setEditing(false)} />;
+  if (editing) return <><ProfileForm account={account} refresh={refresh} onDone={() => setEditing(false)} />{!account.isAdmin && !account.blocked && <DeleteAccount />}</>;
 
   const links = (
     <>
@@ -100,6 +100,23 @@ function ProfileScreen({ account, refresh, signOutButton }: { account: Account; 
           <div className="mt-auto p-4">{signOutButton}</div>
         </div>
       </dialog>
+    </div>
+  );
+}
+
+function DeleteAccount() {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  async function remove() {
+    if (!confirm(t("account.confirmDelete"))) return;
+    setBusy(true); setError(false);
+    try { await deleteAccount(); location.assign("/"); } catch { setError(true); setBusy(false); }
+  }
+  return (
+    <div className="mt-6 space-y-2 text-center">
+      <button type="button" disabled={busy} onClick={() => void remove()} className="min-h-11 font-medium text-red-700 underline">{t("account.delete")}</button>
+      {error && <p role="alert" className="text-red-700">{t("common.error")}</p>}
     </div>
   );
 }

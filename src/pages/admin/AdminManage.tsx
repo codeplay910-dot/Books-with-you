@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import { useI18n, useLink } from "../../components/context";
 import { Button, Skeleton } from "../../components/ui";
-import { cleanUnusedFiles, deleteName, loadNameRows, renameName, type NameRow } from "../../services/admin";
+import { cleanUnusedFiles, deleteName, exportCatalogue, loadNameRows, renameName, type NameRow } from "../../services/admin";
 
 function Names({ table }: { table: "authors" | "categories" }) {
   const { t } = useI18n();
@@ -46,6 +46,17 @@ export function AdminManage() {
     try { setResult(`${t("admin.cleaned")} ${await cleanUnusedFiles()}`); } catch { setResult(t("common.error")); }
     setBusy(false);
   }
+  async function backup() {
+    setBusy(true); setResult(undefined);
+    try {
+      const data = await exportCatalogue();
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      link.download = `books-with-you-${data.exported_at.slice(0, 10)}.json`;
+      link.click();
+    } catch { setResult(t("common.error")); }
+    setBusy(false);
+  }
   return (
     <div className="mx-auto max-w-xl space-y-6">
       <Link href="/admin" className="inline-flex min-h-11 items-center gap-2 font-medium text-green"><ArrowLeft size={18} aria-hidden />{t("admin.title")}</Link>
@@ -54,6 +65,10 @@ export function AdminManage() {
       <Names table="authors" />
       <Names table="categories" />
       <Button variant="secondary" disabled={busy} onClick={() => void clean()}>{t("admin.clean")}</Button>
+      <div className="space-y-2">
+        <Button disabled={busy} onClick={() => void backup()}>{t("admin.backup")}</Button>
+        <p className="text-sm text-muted">{t("admin.backupHint")}</p>
+      </div>
       {result && <p role="status">{result}</p>}
     </div>
   );

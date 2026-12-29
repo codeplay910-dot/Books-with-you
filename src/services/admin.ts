@@ -252,3 +252,25 @@ export async function cleanUnusedFiles() {
   }
   return removed;
 }
+
+/** Catalogue records as JSON. PDF and cover files are not included, and neither is reader data. */
+export async function exportCatalogue() {
+  const rows = async (table: string, columns: string) => {
+    const data = check(await db().from(table).select(columns).limit(1000)) as unknown[];
+    if (data.length === 1000) throw new Error("too many rows for one export");
+    return data;
+  };
+  const books = (await rows("books", "id,slug,title,description,publication_year,cover_path,status,featured,created_at")) as { id: string }[];
+  const files = [];
+  for (const b of books) files.push(...(await editionPaths(b.id)));
+  return {
+    exported_at: new Date().toISOString(),
+    books,
+    authors: await rows("authors", "id,name"),
+    categories: await rows("categories", "id,name,slug"),
+    book_authors: await rows("book_authors", "book_id,author_id"),
+    book_categories: await rows("book_categories", "book_id,category_id"),
+    book_editions: await rows("book_editions", "id,book_id,language,file_size,page_count,status,license,copyright_holder"),
+    files,
+  };
+}

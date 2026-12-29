@@ -115,5 +115,12 @@ export const en = {
   "admin.rename": "Rename",
   "admin.clean": "Delete leftover files",
   "admin.cleaned": "Files deleted:",
+  "about.1": "Books with You is an online library where you can find books, read them in your browser and download them as PDF.",
+  "about.2": "Sign in with Google to read, save favorites, rate books and continue from the page where you stopped.",
+  "about.3": "Books are offered in English and Russian when those editions are available.",
+  "account.delete": "Delete my account",
+  "account.confirmDelete": "Delete your account, reviews, saved books and reading history? This cannot be undone.",
+  "admin.backup": "Download backup",
+  "admin.backupHint": "Saves the book records only. Keep your own copies of the PDF and cover files.",
 } as const;
 export type MessageKey = keyof typeof en;

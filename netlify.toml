@@ -10,12 +10,4 @@
   from = "/*"
   to = "/index.html"
   status = 200
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    X-Frame-Options = "DENY"
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://adoompwwiardwqpfvecj.supabase.co https://*.googleusercontent.com; connect-src 'self' blob: data: https://adoompwwiardwqpfvecj.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
-    Strict-Transport-Security = "max-age=31536000"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+# Security headers live in public/_headers, which Netlify and Cloudflare Pages both read.

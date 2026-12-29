@@ -48,10 +48,12 @@ export function Layout({ path, children }: { path: string; children: ReactNode }
         {open && <nav id="mobile-nav" className="border-t border-line px-4 py-2 md:hidden">{links}</nav>}
       </header>
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+      {/* Phones have the bottom bar, so the footer keeps only what is not in it */}
       <footer className="border-t border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm md:flex-row md:items-center md:justify-between">
-          <img src="/logo/logo.png" alt="Books with You" className="h-24 w-auto self-start" />
-          <nav className="flex flex-wrap gap-4">{[...nav, ...legal].map(([href, key]) => <Link key={href} href={href} className="py-2 underline">{t(key)}</Link>)}</nav>
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-1 px-4 py-4 text-xs md:flex-row md:justify-between md:py-6 md:text-sm">
+          <img src="/logo/logo.png" alt="Books with You" className="hidden h-24 w-auto md:block" />
+          <nav className="hidden flex-wrap gap-4 md:flex">{[...nav, ...legal].map(([href, key]) => <Link key={href} href={href} className="py-2 underline">{t(key)}</Link>)}</nav>
+          <nav className="flex flex-wrap justify-center gap-4 md:hidden">{legal.map(([href, key]) => <Link key={href} href={href} className="py-2 text-muted underline">{t(key)}</Link>)}</nav>
           <p className="text-muted">© {new Date().getFullYear()} Books with You</p>
         </div>
       </footer>

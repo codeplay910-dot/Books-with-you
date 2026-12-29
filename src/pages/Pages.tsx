@@ -29,3 +29,16 @@ export function PlaceholderPage({ title, message = "page.unavailable" }: { title
   const { t } = useI18n();
   return <><h1 className="mb-6 text-3xl font-bold">{t(title)}</h1><EmptyState message={t(message)} /></>;
 }
+
+const CONTACT_EMAIL = "abdumutalpolatov@gmail.com";
+
+export function ContactPage() {
+  const { t } = useI18n();
+  return (
+    <div className="mx-auto max-w-prose space-y-4">
+      <h1 className="text-3xl font-bold">{t("footer.contact")}</h1>
+      <p>{t("contact.text")}</p>
+      <a href={`mailto:${CONTACT_EMAIL}`} className={`${buttonClass.primary} break-all`}>{CONTACT_EMAIL}</a>
+    </div>
+  );
+}

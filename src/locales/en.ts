@@ -122,5 +122,6 @@ export const en = {
   "account.confirmDelete": "Delete your account, reviews, saved books and reading history? This cannot be undone.",
   "admin.backup": "Download backup",
   "admin.backupHint": "Saves the book records only. Keep your own copies of the PDF and cover files.",
+  "contact.text": "Questions, suggestions or a problem with a book? Write to us:",
 } as const;
 export type MessageKey = keyof typeof en;

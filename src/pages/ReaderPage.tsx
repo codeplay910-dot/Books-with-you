@@ -8,6 +8,7 @@ import { useAuth } from "../features/auth/AuthProvider";
 import { bookFileUrl, loadBooks } from "../services/library";
 import { openPdf } from "../services/pdf";
 import { loadPositions, savePosition } from "../services/reading";
+import { markToday, startReading } from "../services/shelves";
 
 export function ReaderPage() {
   const { slug, editionId } = useParams();
@@ -41,6 +42,9 @@ export function ReaderPage() {
       const last = positions.find((p) => p.edition_id === editionId)?.last_read_page ?? 1;
       setPage(Math.min(last, opened.pdf.numPages));
       setDoc({ pdf: opened.pdf, bookId: book.id, title: book.title });
+      // Extras: reading must work even if these fail.
+      void startReading(userId!, book.id).catch(() => {});
+      void markToday(userId!).catch(() => {});
     })().catch(() => live && setFailed(true));
     return () => { live = false; close(); };
   }, [canRead, slug, editionId, userId, attempt]);

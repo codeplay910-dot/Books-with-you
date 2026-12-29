@@ -4,8 +4,9 @@ import { BookCard } from "../components/BookCard";
 import { useI18n, useLink } from "../components/context";
 import { Button, buttonClass, EmptyState, Skeleton, TextField } from "../components/ui";
 import { useAuth } from "../features/auth/AuthProvider";
-import { FavoriteButton, Reviews } from "../features/BookSocial";
+import { FavoriteButton, Reviews, ShelfPicker } from "../features/BookSocial";
 import { loadPositions, type Position } from "../services/reading";
+import { loadShelves, loadStreak, SHELVES, type Shelf } from "../services/shelves";
 import { favoriteIds } from "../services/social";
 import { bookFileUrl, loadBooks, type Book } from "../services/library";
 
@@ -64,6 +65,24 @@ export function ContinueReading() {
         ))}
       </ul>
     </section>
+  );
+}
+
+export function Streak() {
+  const { t } = useI18n();
+  const { account } = useAuth();
+  const userId = account?.profile.id;
+  const [streak, setStreak] = useState<{ count: number; today: boolean }>();
+  useEffect(() => { setStreak(undefined); if (userId) loadStreak(userId).then(setStreak, () => {}); }, [userId]);
+  if (!streak) return null;
+  return (
+    <p className="mt-6 flex items-center gap-3 rounded-card border border-line bg-surface p-4 shadow-card">
+      <span aria-hidden className={`text-3xl ${streak.today ? "" : "opacity-50 grayscale"}`}>🔥</span>
+      <span>
+        <strong className="block">{t("streak.days")}: {streak.count}</strong>
+        <span className="text-sm text-muted">{t(streak.today ? "streak.done" : "streak.todo")}</span>
+      </span>
+    </p>
   );
 }
 
@@ -142,18 +161,33 @@ export function SavedPage() {
   const Link = useLink();
   const { status, account } = useAuth();
   const { books, failed, retry } = useBooks();
-  const [ids, setIds] = useState<string[]>();
+  const [data, setData] = useState<{ favorites: string[]; shelves: Map<string, Shelf> }>();
   const [error, setError] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const tab = SHELVES.find((s) => s === params.get("tab")) ?? "favorites";
   const userId = account?.profile.id;
-  useEffect(() => { if (userId) favoriteIds(userId).then(setIds, () => setError(true)); }, [userId]);
-  const saved = books?.filter((b) => ids?.includes(b.id));
+  useEffect(() => {
+    setData(undefined); setError(false);
+    if (userId) Promise.all([favoriteIds(userId), loadShelves(userId)]).then(([favorites, shelves]) => setData({ favorites, shelves }), () => setError(true));
+  }, [userId]);
+  const shown = data && books?.filter((b) => (tab === "favorites" ? data.favorites.includes(b.id) : data.shelves.get(b.id) === tab));
   return (
     <div className="space-y-5">
       <h1 className="text-3xl font-bold">{t("nav.saved")}</h1>
       {status === "anonymous" ? <EmptyState message={t("auth.intro")} action={<Link href="/account" className={buttonClass.primary}>{t("nav.account")}</Link>} />
         : error ? <p role="alert" className="text-red-700">{t("common.error")}</p>
-        : !saved || !ids ? <Pending failed={failed} retry={retry} />
-        : saved.length ? <Grid books={saved} /> : <EmptyState message={t("library.noSaved")} />}
+        : (
+          <>
+            <div role="group" aria-label={t("shelf.title")} className="flex gap-2 overflow-x-auto pb-1">
+              {(["favorites", ...SHELVES] as const).map((s) => (
+                <button key={s} type="button" aria-pressed={tab === s} onClick={() => setParams({ tab: s }, { replace: true })}
+                  className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium ${tab === s ? "border-green bg-green text-white" : "border-line bg-surface"}`}>{t(`shelf.${s}`)}</button>
+              ))}
+            </div>
+            {!shown ? <Pending failed={failed} retry={retry} />
+              : shown.length ? <Grid books={shown} /> : <EmptyState message={t(tab === "favorites" ? "library.noSaved" : "shelf.empty")} />}
+          </>
+        )}
     </div>
   );
 }
@@ -208,7 +242,7 @@ export function BookPage() {
         <p className="text-green">{[book.category, book.year].filter(Boolean).join(" · ")}</p>
         <p className="whitespace-pre-line">{book.description}</p>
         {error && <p role="alert" className="text-red-700">{t("common.error")}</p>}
-        {canRead && <FavoriteButton userId={account!.profile.id} bookId={book.id} />}
+        {canRead && <><FavoriteButton userId={account!.profile.id} bookId={book.id} /><ShelfPicker userId={account!.profile.id} bookId={book.id} /></>}
         {book.editions.map((e) => (
           <section key={e.id} className="space-y-2 rounded-card border border-line bg-surface p-4">
             <h2 className="font-semibold">{e.language === "ru" ? "Русский" : e.language === "en" ? "English" : "O‘zbekcha"}</h2>

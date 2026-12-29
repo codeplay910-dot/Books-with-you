@@ -1,6 +1,6 @@
 import { useI18n, useLink } from "../components/context";
 import { buttonClass, EmptyState } from "../components/ui";
-import { ContinueReading, Highlights, RecentBooks } from "./LibraryPages";
+import { ContinueReading, Highlights, RecentBooks, Streak } from "./LibraryPages";
 import type { MessageKey } from "../locales/en";
 
 export function HomePage() {
@@ -17,6 +17,7 @@ export function HomePage() {
         <img src="/logo/emblem.png" alt="" className="mx-auto w-1/2 max-w-sm md:w-3/4" />
       </section>
       <Highlights />
+      <Streak />
       <ContinueReading />
       <section className="mt-10">
         <h2 className="mb-4 text-2xl font-semibold">{t("home.recent")}</h2>

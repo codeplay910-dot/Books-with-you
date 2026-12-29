@@ -3,6 +3,7 @@ import { Heart, Star } from "lucide-react";
 import { useI18n } from "../components/context";
 import { Button } from "../components/ui";
 import { deleteReview, favoriteIds, loadReviews, saveReview, setFavorite, type Review } from "../services/social";
+import { loadShelves, setShelf, SHELVES, type Shelf } from "../services/shelves";
 import type { Account } from "../services/auth";
 
 export function FavoriteButton({ userId, bookId }: { userId: string; bookId: string }) {
@@ -21,6 +22,31 @@ export function FavoriteButton({ userId, bookId }: { userId: string; bookId: str
       <Button variant="secondary" disabled={busy || on === undefined} aria-pressed={!!on} onClick={() => void toggle()}>
         <Heart size={20} aria-hidden fill={on ? "currentColor" : "none"} className="text-green" />{t(on ? "book.unfavorite" : "book.favorite")}
       </Button>
+      {error && <p role="alert" className="text-red-700">{t("common.error")}</p>}
+    </>
+  );
+}
+
+export function ShelfPicker({ userId, bookId }: { userId: string; bookId: string }) {
+  const { t } = useI18n();
+  const [shelf, set] = useState<Shelf | null>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  useEffect(() => { loadShelves(userId).then((m) => set(m.get(bookId) ?? null), () => setError(true)); }, [userId, bookId]);
+  async function pick(next: Shelf) {
+    const value = shelf === next ? null : next;
+    setBusy(true); setError(false);
+    try { await setShelf(userId, bookId, value); set(value); } catch { setError(true); }
+    setBusy(false);
+  }
+  return (
+    <>
+      <div role="group" aria-label={t("shelf.title")} className="flex flex-wrap gap-2">
+        {SHELVES.map((s) => (
+          <button key={s} type="button" disabled={busy || shelf === undefined} aria-pressed={shelf === s} onClick={() => void pick(s)}
+            className={`min-h-11 rounded-full border px-4 text-sm font-medium disabled:opacity-60 ${shelf === s ? "border-green bg-green text-white" : "border-line bg-surface"}`}>{t(`shelf.${s}`)}</button>
+        ))}
+      </div>
       {error && <p role="alert" className="text-red-700">{t("common.error")}</p>}
     </>
   );

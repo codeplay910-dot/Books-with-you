@@ -1,6 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Link, Route, Routes, useLocation } from "react-router";
+import { useEffect } from "react";
+import { BrowserRouter, Link, Route, Routes, useLocation, useNavigationType } from "react-router";
+import { ErrorBoundary } from "../components/ErrorBoundary";
 import { I18nProvider, LinkContext, type LinkProps } from "../components/context";
 import { Layout } from "../layouts/Layout";
 import { routes } from "../routes/routes";
@@ -14,9 +16,14 @@ const RouterLink = ({ href, ...props }: LinkProps) => <Link to={href} {...props}
 
 function App() {
   const { pathname } = useLocation();
+  const action = useNavigationType();
+  // A new page starts at the top; "back" keeps the browser's own position.
+  useEffect(() => { if (action !== "POP") scrollTo(0, 0); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Layout path={pathname}>
-      <Routes>{routes.map((r) => <Route key={r.path} {...r} />)}</Routes>
+      <ErrorBoundary key={pathname}>
+        <Routes>{routes.map((r) => <Route key={r.path} {...r} />)}</Routes>
+      </ErrorBoundary>
     </Layout>
   );
 }

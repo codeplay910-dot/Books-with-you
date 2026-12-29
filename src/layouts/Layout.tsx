@@ -27,7 +27,7 @@ export function Layout({ path, children }: { path: string; children: ReactNode }
       <header className="border-b border-line bg-paper">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
           <Link href="/" className="flex items-center gap-2">
-            <img src="/logo/emblem.png" alt="" className="h-10 w-auto" />
+            <img src="/logo/emblem-small.webp" alt="" width="69" height="40" className="h-10 w-auto" />
             <span className="sr-only whitespace-nowrap font-serif text-base font-bold text-green-dark min-[420px]:not-sr-only sm:text-lg">Books with You</span>
           </Link>
           <nav className="hidden gap-4 md:flex">{links}</nav>
@@ -51,7 +51,7 @@ export function Layout({ path, children }: { path: string; children: ReactNode }
       {/* Phones have the bottom bar, so the footer keeps only what is not in it */}
       <footer className="border-t border-line bg-surface">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-1 px-4 py-4 text-xs md:flex-row md:justify-between md:py-6 md:text-sm">
-          <img src="/logo/logo.png" alt="Books with You" className="hidden h-24 w-auto md:block" />
+          <img src="/logo/logo.webp" alt="Books with You" loading="lazy" className="hidden h-24 w-auto md:block" />
           <nav className="hidden flex-wrap gap-4 md:flex">{[...nav, ...legal].map(([href, key]) => <Link key={href} href={href} className="py-2 underline">{t(key)}</Link>)}</nav>
           <nav className="flex flex-wrap justify-center gap-4 md:hidden">{legal.map(([href, key]) => <Link key={href} href={href} className="py-2 text-muted underline">{t(key)}</Link>)}</nav>
           <p className="text-muted">© {new Date().getFullYear()} Books with You</p>

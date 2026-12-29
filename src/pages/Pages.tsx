@@ -14,7 +14,7 @@ export function HomePage() {
           <p className="mt-4 max-w-prose text-lg text-muted">{t("hero.text")}</p>
           <Link href="/library" className={`${buttonClass.primary} mt-6`}>{t("hero.cta")}</Link>
         </div>
-        <img src="/logo/emblem.png" alt="" className="mx-auto w-1/2 max-w-sm md:w-3/4" />
+        <img src="/logo/emblem.webp" alt="" className="mx-auto w-1/2 max-w-sm md:w-3/4" />
       </section>
       <Highlights />
       <Streak />

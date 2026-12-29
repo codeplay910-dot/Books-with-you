@@ -1,6 +1,6 @@
 import { BookOpen, FileText, Heart, Mail, Lock, Menu, Pencil, Shield, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { useI18n, useLink } from "../components/context";
+import { hasLanguageChoice, useI18n, useLink } from "../components/context";
 import { Button, EmptyState, Skeleton, TextField } from "../components/ui";
 import { useAuth } from "../features/auth/AuthProvider";
 import { acceptPolicy, deleteAccount, signInWithGoogle, signOut, updateAvatar, updateProfile, type Account } from "../services/auth";
@@ -67,7 +67,8 @@ function ProfileScreen({ account, refresh, signOutButton }: { account: Account; 
   const p = account.profile;
   const [editing, setEditing] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
-  useEffect(() => setLanguage(p.preferred_language), [p.preferred_language]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The profile language is only the starting value on a new device.
+  useEffect(() => { if (!hasLanguageChoice()) setLanguage(p.preferred_language); }, [p.preferred_language]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (editing) return <><ProfileForm account={account} refresh={refresh} onDone={() => setEditing(false)} />{!account.isAdmin && !account.blocked && <DeleteAccount />}</>;
 

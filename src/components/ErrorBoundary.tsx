@@ -1,0 +1,16 @@
+import { Component, type ReactNode } from "react";
+import { useI18n } from "./context";
+import { Button, EmptyState } from "./ui";
+
+function Fallback() {
+  const { t } = useI18n();
+  // Reloading also fetches the new files after a deploy replaced the old ones.
+  return <EmptyState message={t("common.error")} action={<Button onClick={() => location.reload()}>{t("common.retry")}</Button>} />;
+}
+
+/** A crash or a missing page file shows a retry button instead of a blank screen. */
+export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? <Fallback /> : this.props.children; }
+}

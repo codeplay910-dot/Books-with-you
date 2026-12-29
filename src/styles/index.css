@@ -25,3 +25,20 @@ h1, h2, h3 { font-family: var(--font-serif); line-height: 1.2; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Motion: CSS only and short. The reduced-motion rule above switches all of it off. */
+@keyframes rise { from { opacity: 0; translate: 0 12px; } }
+@keyframes slide-in { from { translate: 100% 0; } }
+@keyframes fade { from { opacity: 0; } }
+main > * { animation: rise .35s ease-out backwards; }
+/* Book grids and lists appear one after another */
+main ul > li { animation: rise .35s ease-out backwards; }
+main ul > li:nth-child(2) { animation-delay: .06s; }
+main ul > li:nth-child(3) { animation-delay: .12s; }
+main ul > li:nth-child(4) { animation-delay: .18s; }
+main ul > li:nth-child(n+5) { animation-delay: .24s; }
+dialog[open] { animation: slide-in .25s ease-out; }
+dialog[open]::backdrop { animation: fade .25s; }
+#mobile-nav { animation: rise .2s ease-out; }
+button, a, article { transition: scale .15s, background-color .15s, box-shadow .15s; }
+button:active:not(:disabled), article:active, li > a:active { scale: .97; }

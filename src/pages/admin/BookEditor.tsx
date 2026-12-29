@@ -5,6 +5,7 @@ import { useI18n, useLink } from "../../components/context";
 import { Button, Skeleton, TextField } from "../../components/ui";
 import type { MessageKey } from "../../locales/en";
 import { COVER_MAX, COVER_TYPES, LANGS, PDF_MAX, coverUrl, deleteBook, loadBook, pdfLink, removeEdition, saveBook, listNames, type AdminBook, type BookInput, type Lang, type Progress } from "../../services/admin";
+import { shrinkImage } from "../../services/image";
 import { countPages } from "../../services/pdf";
 
 export function BookEditor() {
@@ -28,7 +29,7 @@ export function BookEditor() {
       <Link href="/admin" className="inline-flex min-h-11 items-center gap-2 font-medium text-green"><ArrowLeft size={18} aria-hidden />{t("admin.title")}</Link>
       <h1 className="mb-4 text-3xl font-bold">{t(id ? "admin.edit" : "admin.add")}</h1>
       {notice && <p role="status" className="mb-4">{t(notice)}</p>}
-      {failed ? <p role="alert" className="text-red-700">{t("common.error")}</p>
+      {failed ? <><p role="alert" className="mb-3 text-red-700">{t("common.error")}</p><Button onClick={() => void load()}>{t("common.retry")}</Button></>
         : book === undefined || (id && book?.id !== id) ? <Skeleton className="h-40 w-full" />
         : <BookForm key={`${book?.id ?? "new"}-${version}`} book={book} reload={load} setNotice={setNotice} />}
     </div>
@@ -94,7 +95,13 @@ function BookForm({ book, reload, setNotice }: { book: AdminBook | null; reload:
   const set = (patch: Partial<typeof values>) => setValues((v) => ({ ...v, ...patch }));
   const setEdition = (lang: Lang, patch: Partial<(typeof editions)[Lang]>) => setEditions((v) => ({ ...v, [lang]: { ...v[lang], ...patch } }));
 
-  const fail = (e: unknown) => setError({ key: "common.error", detail: (e as { message?: string })?.message });
+  const fail = (e: unknown) => {
+    const message = (e as { message?: string })?.message ?? "";
+    if (/network|failed to fetch|load failed/i.test(message)) setError({ key: "admin.errNetwork" });
+    else if (/row-level security|jwt|unauthorized/i.test(message)) setError({ key: "admin.errSession" });
+    else if (/exceeded|too large/i.test(message)) setError({ key: "admin.errFile" });
+    else setError({ key: "common.error", detail: message });
+  };
   async function run(action: () => Promise<void>) {
     setBusy(true); setError(undefined); setNotice(undefined);
     try { await action(); } catch (e) { fail(e); } finally { setBusy(false); setProgress(undefined); }
@@ -106,7 +113,10 @@ function BookForm({ book, reload, setNotice }: { book: AdminBook | null; reload:
     if (!values.title) set({ title: file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim() });
     try { setEdition(lang, { pages: String(await countPages(file)) }); } catch { /* unreadable PDF: the number can be typed */ }
   }
-  function pickCover(file: File | null) {
+  async function pickCover(picked: File | null) {
+    let file = picked;
+    setError(undefined);
+    if (picked) try { file = await shrinkImage(picked); } catch { setError({ key: "admin.errFile" }); file = null; }
     setCover(file);
     setPreview((old) => { if (old) URL.revokeObjectURL(old); return file ? URL.createObjectURL(file) : undefined; });
   }
@@ -191,7 +201,7 @@ function BookForm({ book, reload, setNotice }: { book: AdminBook | null; reload:
         <Section step={3} title={t("admin.coverTitle")}>
           {(preview || book?.cover_path) && <img src={preview ?? coverUrl(book!.cover_path!)} alt="" className="mx-auto aspect-[2/3] w-36 rounded-lg object-cover shadow-card" />}
           <label htmlFor="cover" className="block text-sm font-medium">{t("admin.cover")}</label>
-          <input id="cover" type="file" accept={COVER_TYPES.join(",")} onChange={(e) => pickCover(e.target.files?.[0] ?? null)} className={fileClass} />
+          <input id="cover" type="file" accept="image/*" onChange={(e) => void pickCover(e.target.files?.[0] ?? null)} className={fileClass} />
         </Section>
 
         <Section step={4} title={t("admin.publishTitle")}>

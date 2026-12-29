@@ -47,7 +47,7 @@ export const en = {
   "admin.categoriesHint": "Categories (separate with commas)",
   "admin.description": "Description",
   "admin.year": "Publication year",
-  "admin.cover": "Cover (JPG, PNG or WebP, up to 5 MB)",
+  "admin.cover": "Cover (any photo)",
   "admin.pdfEn": "English edition",
   "admin.pdfRu": "Russian edition",
   "admin.pdf": "PDF file (up to 50 MB)",
@@ -108,5 +108,12 @@ export const en = {
   "reader.notSaved": "Your page could not be saved.",
   "book.continue": "Continue",
   "home.continue": "Continue reading",
+  "admin.errNetwork": "The internet connection was interrupted. Check it and press Save again.",
+  "admin.errSession": "Your session has expired. Sign out, sign in again and retry.",
+  "admin.manage": "Authors, categories and cleanup",
+  "admin.manageHint": "The number shows how many books use a name. Only unused names can be deleted.",
+  "admin.rename": "Rename",
+  "admin.clean": "Delete leftover files",
+  "admin.cleaned": "Files deleted:",
 } as const;
 export type MessageKey = keyof typeof en;

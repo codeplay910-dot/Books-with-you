@@ -35,6 +35,7 @@ export function AdminHome() {
           ))}
         </dl>
       )}
+      <Link href="/admin/manage" className={`${buttonClass.secondary} w-full`}><Tags aria-hidden />{t("admin.manage")}</Link>
       <TextField id="search" type="search" label={t("admin.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
       <div className="flex flex-wrap gap-2">
         {([["", "admin.all"], ["published", "admin.published"], ["draft", "admin.draft"]] as const).map(([value, key]) => (

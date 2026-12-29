@@ -1,4 +1,5 @@
 import { AdminGate } from "../pages/admin/AdminGate";
+import { AdminManage } from "../pages/admin/AdminManage";
 import { AdminHome } from "../pages/admin/AdminHome";
 import { BookEditor } from "../pages/admin/BookEditor";
 import { BookPage, CategoriesPage, LibraryPage, SavedPage } from "../pages/LibraryPages";
@@ -20,6 +21,7 @@ export const routes = [
   { path: "/terms", element: <LegalPage title="footer.terms" paragraphs={["terms.use", "terms.conduct"]} /> },
   { path: "/contact", element: <PlaceholderPage title="footer.contact" /> },
   { path: "/admin", element: <AdminGate><AdminHome /></AdminGate> },
+  { path: "/admin/manage", element: <AdminGate><AdminManage /></AdminGate> },
   { path: "/admin/books/new", element: <AdminGate><BookEditor /></AdminGate> },
   { path: "/admin/books/:id", element: <AdminGate><BookEditor /></AdminGate> },
   { path: "*", element: <PlaceholderPage title="nav.home" message="common.notFound" /> },

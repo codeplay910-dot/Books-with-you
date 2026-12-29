@@ -45,7 +45,7 @@ export async function loadCounts() {
 export type BookRow = { id: string; title: string; status: "draft" | "published"; cover_path: string | null };
 
 export async function listBooks(search: string, status: "" | "draft" | "published") {
-  let q = db().from("books").select("id,title,status,cover_path").order("created_at", { ascending: false }).limit(50);
+  let q = db().from("books").select("id,title,status,cover_path").order("created_at", { ascending: false }).limit(200);
   if (status) q = q.eq("status", status);
   if (search.trim()) q = q.ilike("title", `%${search.trim().replace(/[\\%_]/g, "\\$&")}%`);
   return check(await q) as BookRow[];
@@ -200,10 +200,55 @@ export async function deleteBook(book: AdminBook) {
 export async function removeEdition(bookId: string, editionId: string) {
   const path = (await editionPaths(bookId)).find((p) => p.edition_id === editionId)?.storage_path;
   check(await db().from("book_editions").delete().eq("id", editionId).select("id").single());
+  // A book with no file left must not stay visible to readers.
+  const left = check(await db().from("book_editions").select("id").eq("book_id", bookId)) as unknown[];
+  if (!left.length) check(await db().from("books").update({ status: "draft" }).eq("id", bookId).select("id").single());
   return removeFiles("books", path ? [path] : []);
 }
 
 export async function pdfLink(editionId: string) {
   const data = check(await db().functions.invoke("get-book-url", { body: { edition_id: editionId } })) as { url: string };
   return data.url;
+}
+
+export type NameRow = { id: string; name: string; used: number };
+
+export async function loadNameRows(table: "authors" | "categories"): Promise<NameRow[]> {
+  const links = table === "authors" ? "book_authors" : "book_categories";
+  const rows = check(await db().from(table).select(`id,name,${links}(book_id)`).order("name")) as any[];
+  return rows.map((r) => ({ id: r.id, name: r.name, used: r[links].length }));
+}
+
+export async function renameName(table: "authors" | "categories", id: string, name: string) {
+  check(await db().from(table).update({ name }).eq("id", id).select("id").single());
+}
+
+export async function deleteName(table: "authors" | "categories", id: string) {
+  check(await db().from(table).delete().eq("id", id).select("id").single());
+}
+
+/**
+ * Removes files that no book points to (left behind by interrupted uploads).
+ * Files younger than an hour are kept: they may belong to a save that is still running.
+ */
+export async function cleanUnusedFiles() {
+  const books = check(await db().from("books").select("id,cover_path").limit(1000)) as { id: string; cover_path: string | null }[];
+  if (books.length === 1000) throw new Error("too many books for this check");
+  const used = new Set<string>(books.flatMap((b) => (b.cover_path ? [b.cover_path] : [])));
+  for (const b of books) for (const e of await editionPaths(b.id)) used.add(e.storage_path);
+  let removed = 0;
+  for (const bucket of ["books", "covers"] as const) {
+    const folders = check(await db().storage.from(bucket).list("", { limit: 1000 }));
+    const stale: string[] = [];
+    for (const folder of folders) {
+      const files = check(await db().storage.from(bucket).list(folder.name, { limit: 100 }));
+      for (const f of files) {
+        const path = `${folder.name}/${f.name}`;
+        if (f.id && !used.has(path) && Date.now() - Date.parse(f.created_at!) > 3_600_000) stale.push(path);
+      }
+    }
+    if (!(await removeFiles(bucket, stale))) throw new Error("remove failed");
+    removed += stale.length;
+  }
+  return removed;
 }

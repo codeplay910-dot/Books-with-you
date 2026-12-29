@@ -46,7 +46,7 @@ export const en = {
   "admin.none": "No books found.",
   "admin.draft": "Draft",
   "admin.bookTitle": "Title",
-  "admin.authorsHint": "Authors (separate with commas)",
+  "admin.authorsHint": "Authors (separate several with ;)",
   "admin.categoriesHint": "Categories (separate with commas)",
   "admin.description": "Description",
   "admin.year": "Publication year",

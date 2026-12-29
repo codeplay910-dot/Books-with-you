@@ -14,8 +14,8 @@ export async function countPages(file: File) {
 }
 
 /** Downloads the whole file first: the signed link expires after 5 minutes, long before a reader finishes. */
-export async function openPdf(url: string, onProgress: (percent: number) => void) {
-  const response = await fetch(url);
+export async function openPdf(url: string, onProgress: (percent: number) => void, signal?: AbortSignal) {
+  const response = await fetch(url, { signal });
   if (!response.ok || !response.body) throw new Error(`download ${response.status}`);
   const total = Number(response.headers.get("content-length"));
   const chunks: BlobPart[] = [];

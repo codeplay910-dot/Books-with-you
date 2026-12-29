@@ -21,7 +21,7 @@ function App() {
   useEffect(() => { if (action !== "POP") scrollTo(0, 0); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Layout path={pathname}>
-      <ErrorBoundary key={pathname}>
+      <ErrorBoundary resetKey={pathname}>
         <Routes>{routes.map((r) => <Route key={r.path} {...r} />)}</Routes>
       </ErrorBoundary>
     </Layout>

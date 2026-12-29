@@ -47,7 +47,7 @@ export const ru: Record<MessageKey, string> = {
   "admin.none": "Книги не найдены.",
   "admin.draft": "Черновик",
   "admin.bookTitle": "Название",
-  "admin.authorsHint": "Авторы (через запятую)",
+  "admin.authorsHint": "Авторы (несколько — через ;)",
   "admin.categoriesHint": "Категории (через запятую)",
   "admin.description": "Описание",
   "admin.year": "Год издания",

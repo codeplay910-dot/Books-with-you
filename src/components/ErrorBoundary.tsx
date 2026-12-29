@@ -9,8 +9,12 @@ function Fallback() {
 }
 
 /** A crash or a missing page file shows a retry button instead of a blank screen. */
-export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+export class ErrorBoundary extends Component<{ resetKey: string; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
+  // Moving to another page clears the error without rebuilding healthy pages.
+  componentDidUpdate(previous: { resetKey: string }) {
+    if (this.state.failed && previous.resetKey !== this.props.resetKey) this.setState({ failed: false });
+  }
   render() { return this.state.failed ? <Fallback /> : this.props.children; }
 }

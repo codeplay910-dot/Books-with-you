@@ -31,12 +31,14 @@ export function ReaderPage() {
     if (!canRead) return;
     let live = true;
     let close = () => {};
+    const stop = new AbortController();
     setDoc(undefined); setFailed(false); setPercent(0);
     (async () => {
       const [book] = await loadBooks(slug);
       if (!book?.editions.some((e) => e.id === editionId)) throw new Error("not found");
       const [url, positions] = await Promise.all([bookFileUrl(editionId!, false), loadPositions(userId!)]);
-      const opened = await openPdf(url, (p) => live && setPercent(p));
+      if (!live) return;
+      const opened = await openPdf(url, (p) => live && setPercent(p), stop.signal);
       close = opened.close;
       if (!live) return close();
       const last = positions.find((p) => p.edition_id === editionId)?.last_read_page ?? 1;
@@ -46,7 +48,7 @@ export function ReaderPage() {
       void startReading(userId!, book.id).catch(() => {});
       void markToday(userId!).catch(() => {});
     })().catch(() => live && setFailed(true));
-    return () => { live = false; close(); };
+    return () => { live = false; stop.abort(); close(); };
   }, [canRead, slug, editionId, userId, attempt]);
 
   useEffect(() => {

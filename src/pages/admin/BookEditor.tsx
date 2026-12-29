@@ -17,10 +17,10 @@ export function BookEditor() {
   const [version, setVersion] = useState(0);
   const [notice, setNotice] = useState<MessageKey>();
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (keepForm = false) => {
     setFailed(false);
     if (!id) return setBook(null);
-    try { setBook(await loadBook(id)); setVersion((v) => v + 1); } catch { setFailed(true); }
+    try { setBook(await loadBook(id)); if (!keepForm) setVersion((v) => v + 1); } catch { setFailed(true); }
   }, [id]);
   useEffect(() => { void load(); }, [load]);
 
@@ -36,7 +36,8 @@ export function BookEditor() {
   );
 }
 
-const names = (value: string) => value.split(",").map((s) => s.trim()).filter(Boolean);
+const separator = (table: "authors" | "categories") => (table === "authors" ? ";" : ",");
+const names = (value: string, table: "authors" | "categories") => value.split(separator(table)).map((s) => s.trim()).filter(Boolean);
 const fileClass = "block min-h-11 w-full rounded-lg border border-dashed border-control bg-paper p-2";
 
 function Section({ step, title, children }: { step: number; title: string; children: ReactNode }) {
@@ -54,13 +55,13 @@ function Section({ step, title, children }: { step: number; title: string; child
 function Picker({ table, value, onChange }: { table: "authors" | "categories"; value: string; onChange: (v: string) => void }) {
   const [options, setOptions] = useState<string[]>([]);
   useEffect(() => { listNames(table).then(setOptions).catch(() => {}); }, [table]);
-  const chosen = names(value);
+  const chosen = names(value, table);
   return (
     <div className="flex flex-wrap gap-2">
       {options.map((o) => {
         const on = chosen.includes(o);
         return (
-          <button key={o} type="button" aria-pressed={on} onClick={() => onChange((on ? chosen.filter((c) => c !== o) : [...chosen, o]).join(", "))}
+          <button key={o} type="button" aria-pressed={on} onClick={() => onChange((on ? chosen.filter((c) => c !== o) : [...chosen, o]).join(`${separator(table)} `))}
             className="min-h-11 rounded-full border border-line px-4 text-sm aria-pressed:border-green aria-pressed:bg-green aria-pressed:text-white">{o}</button>
         );
       })}
@@ -68,7 +69,7 @@ function Picker({ table, value, onChange }: { table: "authors" | "categories"; v
   );
 }
 
-function BookForm({ book, reload, setNotice }: { book: AdminBook | null; reload: () => Promise<void>; setNotice: (k?: MessageKey) => void }) {
+function BookForm({ book, reload, setNotice }: { book: AdminBook | null; reload: (keepForm?: boolean) => Promise<void>; setNotice: (k?: MessageKey) => void }) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
@@ -84,7 +85,7 @@ function BookForm({ book, reload, setNotice }: { book: AdminBook | null; reload:
   }, [busy]);
   const [values, setValues] = useState({
     title: book?.title ?? "", description: book?.description ?? "", year: book?.publication_year?.toString() ?? "",
-    authors: book?.authors.join(", ") ?? "", categories: book?.categories.join(", ") ?? "",
+    authors: book?.authors.join("; ") ?? "", categories: book?.categories.join(", ") ?? "",
     featured: book?.featured ?? false, published: book?.status === "published",
   });
   const [cover, setCover] = useState<File | null>(null);
@@ -107,6 +108,18 @@ function BookForm({ book, reload, setNotice }: { book: AdminBook | null; reload:
     try { await action(); } catch (e) { fail(e); } finally { setBusy(false); setProgress(undefined); }
   }
 
+  function openPdf(editionId: string) {
+    // The tab must be opened during the tap, otherwise the browser blocks it.
+    const tab = window.open("", "_blank");
+    if (tab) tab.opener = null;
+    void run(async () => {
+      try {
+        const url = await pdfLink(editionId);
+        if (tab) tab.location.href = url; else location.assign(url);
+      } catch (e) { tab?.close(); throw e; }
+    });
+  }
+
   async function pickPdf(lang: Lang, file: File | null) {
     setEdition(lang, { file });
     if (!file) return;
@@ -126,7 +139,7 @@ function BookForm({ book, reload, setNotice }: { book: AdminBook | null; reload:
     const input: BookInput = {
       title: values.title.trim(), description: values.description.trim(), publication_year: values.year ? Number(values.year) : null,
       status: values.published ? "published" : "draft", featured: values.featured,
-      authors: names(values.authors), categories: names(values.categories), cover, editions: {},
+      authors: names(values.authors, "authors"), categories: names(values.categories, "categories"), cover, editions: {},
     };
     if (cover && (!COVER_TYPES.includes(cover.type) || cover.size > COVER_MAX)) return setError({ key: "admin.errFile" });
     for (const lang of LANGS) {
@@ -168,13 +181,16 @@ function BookForm({ book, reload, setNotice }: { book: AdminBook | null; reload:
                 )}
               {x.id && book && (
                 <div className="flex flex-wrap gap-3">
-                  <Button variant="secondary" onClick={() => void run(async () => location.assign(await pdfLink(x.id!)))}>{t("admin.openPdf")}</Button>
+                  <Button variant="secondary" onClick={() => openPdf(x.id!)}>{t("admin.openPdf")}</Button>
                   <Button variant="secondary" onClick={() => {
                     if (!confirm(t("admin.confirmRemovePdf"))) return;
                     void run(async () => {
                       const clean = await removeEdition(book.id, x.id!);
                       if (!clean) setNotice("admin.errCleanup");
-                      await reload();
+                      // Only this file's fields change; everything else being typed stays.
+                      setEdition(lang, { id: undefined, file: null, pages: "", license: "", holder: "" });
+                      if (!LANGS.some((l) => l !== lang && editions[l].id)) set({ published: false });
+                      await reload(true);
                     });
                   }}>{t("admin.removePdf")}</Button>
                 </div>
